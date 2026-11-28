@@ -1,0 +1,6 @@
+{
+  "name": "Indian Railways WAP-7 3D Experience",
+  "description": "Interactive 3D simulation of an Indian Railways WAP-7 electric locomotive in the Azadi Ka Amrit Mahotsav commemorative livery on an electrified 25kV broad-gauge track.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
