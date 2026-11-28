@@ -1,42 +1,78 @@
 import { X } from 'lucide-react';
-import { LOCO_SPEC } from '../locomotive/constants';
+import { LOCOMOTIVE_MAP } from '../locomotive/catalog/locomotiveCatalog';
+import { LocomotiveId, TrainFormation } from '../types/simulation';
 
 interface TechSpecsModalProps {
   open: boolean;
+  locomotiveId: LocomotiveId;
+  formation: TrainFormation;
+  totalTrainLengthMeters: number;
   onClose: () => void;
 }
 
-const SPEC_ROWS = [
-  { label: 'Locomotive Class', value: `${LOCO_SPEC.model} (Wide-gauge AC Passenger)` },
-  { label: 'Featured Road Unit', value: `${LOCO_SPEC.roadNumber} · ${LOCO_SPEC.shedCode} Shed` },
-  { label: 'Livery Edition', value: LOCO_SPEC.liveryName },
-  { label: 'Wheel Arrangement', value: 'Co-Co (Two 3-axle bogies, 6 powered axles)' },
-  { label: 'Track Gauge', value: '1,676 mm (Indian Broad Gauge)' },
-  { label: 'Traction System', value: '25 kV 50 Hz AC Overhead Catenary (OHE)' },
-  { label: 'Pantographs', value: 'Dual roof-mounted articulated single-arm units' },
-  { label: 'Visual Proportions', value: '~20.1 m body length · ~3.14 m width · ~1,092 mm wheel dia (approx.)' },
-];
-
-export function TechSpecsModal({ open, onClose }: TechSpecsModalProps) {
+export function TechSpecsModal({
+  open,
+  locomotiveId,
+  formation,
+  totalTrainLengthMeters,
+  onClose,
+}: TechSpecsModalProps) {
   if (!open) return null;
+
+  const loco = LOCOMOTIVE_MAP[locomotiveId] ?? LOCOMOTIVE_MAP.wap7;
+  const coachCount = formation.items.filter((i) => i.kind === 'coach').length;
+  const wagonCount = formation.items.filter((i) => i.kind === 'wagon').length;
+
+  const SPEC_ROWS = [
+    { label: 'Locomotive Class', value: `${loco.model} (${loco.category})` },
+    { label: 'Featured Road Unit', value: `${loco.roadNumber} · ${loco.shedCode} Shed` },
+    { label: 'Livery Scheme', value: loco.liveryName },
+    {
+      label: 'Wheel Arrangement',
+      value: `${loco.axleArrangement} (${loco.drivingAxles} powered axles)`,
+    },
+    { label: 'Track Gauge', value: '1,676 mm (Indian Broad Gauge)' },
+    {
+      label: 'Traction & Power',
+      value:
+        loco.tractionType === 'electric'
+          ? `25 kV 50 Hz AC OHE · ${loco.powerSummary}`
+          : `Diesel-Electric · ${loco.powerSummary}`,
+    },
+    {
+      label: 'Roof / Pantographs',
+      value: loco.hasPantographs
+        ? loco.id === 'wap4' || loco.id === 'wag7'
+          ? 'Dual roof-mounted articulated diamond units'
+          : 'Dual roof-mounted articulated single-arm units'
+        : 'Diesel exhaust & radiator fan deck (no pantographs)',
+    },
+    { label: 'Max Speed Rating', value: loco.maxSpeedNote },
+    {
+      label: 'Loco Dimensions',
+      value: `~${loco.bodyLength.toFixed(1)} m length · ~${loco.bodyWidth.toFixed(2)} m width (approx.)`,
+    },
+    {
+      label: 'Active Train Consist',
+      value: `1 Loco + ${coachCount} Coaches + ${wagonCount} Wagons (~${Math.round(totalTrainLengthMeters)} m)`,
+    },
+  ];
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-white/15 bg-[#0f1621] p-6 text-slate-100 shadow-2xl"
+        className="w-full max-w-xl rounded-xl border border-white/15 bg-[#0f1621] p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
           <div>
             <h2 className="font-display text-2xl font-bold tracking-wide text-white">
-              WAP-7 Technical Overview
+              {loco.model} Technical Overview
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Indian Railways 3-Phase AC Electric Passenger Locomotive
-            </p>
+            <p className="text-xs text-slate-400 mt-0.5">{loco.description}</p>
           </div>
           <button
             type="button"
@@ -50,7 +86,10 @@ export function TechSpecsModal({ open, onClose }: TechSpecsModalProps) {
 
         <dl className="mt-4 divide-y divide-white/8 text-sm">
           {SPEC_ROWS.map((row) => (
-            <div key={row.label} className="flex flex-col sm:flex-row sm:justify-between gap-1 py-2.5">
+            <div
+              key={row.label}
+              className="flex flex-col sm:flex-row sm:justify-between gap-1 py-2.5"
+            >
               <dt className="text-slate-400 font-medium">{row.label}</dt>
               <dd className="text-slate-100 sm:text-right font-mono text-xs sm:text-sm tabular-nums">
                 {row.value}
